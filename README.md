@@ -14,10 +14,29 @@ One command makes a working local copy of a live site. Run updates on the copy, 
 
 Each numbered box on the map matches a `STEP N` banner in `clone.sh`.
 
-## You need
+## Setup (once per computer)
 
-- Docker Desktop, open and running
-- Git for Windows (git, ssh, tar and curl). A Mac or Linux already has these.
+You need **Git for Windows** (git, ssh, tar and curl) and **Docker Desktop**. This PowerShell line installs whichever one is missing:
+
+```powershell
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { winget install -e --id Git.Git }; if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { winget install -e --id Docker.DockerDesktop }
+```
+
+Then:
+
+1. Restart the computer if Docker asks you to.
+2. Open Docker Desktop once and wait until it says it's running. It must be running whenever you use the script.
+3. Open a new PowerShell window and download this repo:
+
+   ```powershell
+   git clone https://github.com/Chit-Thway/clone-script
+   cd clone-script
+   ```
+
+On a Mac, install Docker Desktop from docker.com. Git, ssh, tar and curl are already there.
+
+## You need from the hosting
+
 - SSH access to the live server, and the server must run bash. FTP-only or cPanel-only hosting won't work.
 - `mysql` and `mysqldump` (or the MariaDB versions) on the server
 - WP-CLI on the server, but only if you leave the `DB_` settings empty
