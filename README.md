@@ -43,12 +43,24 @@ On a Mac, install Docker Desktop from docker.com. Git, ssh, tar and curl are alr
 
 ## Clone a site
 
-1. Copy `sites/example.env` to `sites/<site>.env`.
-2. Fill in the 5 required settings: `LIVE_URL`, `SSH_HOST`, `SSH_USER`, `REMOTE_PATH` and `LOCAL_PORT`. Each setting is explained in the file.
+Each website gets its own settings file in `sites/`, and the file's name is the name you use in the command (`sites/acme-shop.env` → `.\clone acme-shop`). If you already have the site's `.env` file, skip to step 3.
+
+1. Make a settings file for the site by copying the template (replace `acme-shop` with a short name for the site):
+
+   ```powershell
+   Copy-Item sites\example.env sites\acme-shop.env
+   ```
+
+2. Open the copied file and fill in the 5 required settings: `LIVE_URL`, `SSH_HOST`, `SSH_USER`, `REMOTE_PATH` and `LOCAL_PORT`. Each setting is explained in the file. Save it.
+
+   ```powershell
+   notepad sites\acme-shop.env
+   ```
+
 3. Run it:
 
    ```powershell
-   .\clone <site>
+   .\clone acme-shop
    ```
 
 The copy opens at `http://localhost:<LOCAL_PORT>`. Log in at `/wp-admin` as `localadmin`, with the password the script prints (also in `clones/<site>/login.txt`).
