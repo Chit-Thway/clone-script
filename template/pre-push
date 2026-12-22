@@ -1,0 +1,12 @@
+#!/bin/sh
+# Installed by clone.sh in every local copy. Git runs it before each "git push".
+cat >&2 <<'MSG'
+
+STOPPED: this folder is a local copy made by clone.sh, so git push is blocked.
+  In these repos a push can deploy straight to a website (for example, a push
+  to deploy-production updates the live site), without anyone checking it.
+  Check how tested updates should get to live first.
+  To push from here anyway, run:  git push --no-verify
+
+MSG
+exit 1

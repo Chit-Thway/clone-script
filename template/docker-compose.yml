@@ -1,0 +1,84 @@
+# One local copy of one site. clone.sh fills in the ${...} values.
+#
+# WordPress (web) and its database (db) sit on a network with no internet, so the
+# copy can't email, charge or sync with real customers or services.
+# Your browser reaches the site through "gate", which only passes requests in.
+services:
+  gate:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:${LOCAL_PORT}:80"   # only this computer can open the site
+    volumes:
+      - ./gate.conf:/etc/nginx/templates/default.conf.template:ro   # ${LOCAL_PORT} gets filled in
+    environment:
+      LOCAL_PORT: ${LOCAL_PORT}
+    networks: [local, outside]         # a browser port needs a normal network
+    depends_on: [web]
+  web:
+    image: wordpress:php${PHP_VERSION}-apache
+    networks: [local]
+    volumes:
+      - ./site:/var/www/html
+    tmpfs:   # unpack updates in memory; thousands of small files are slow on Windows
+      - /var/www/html/wp-content/upgrade:mode=1777
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mariadb:11.4
+    command: --max-allowed-packet=512M   # big rows (page builders, serialized data) import fine
+    networks: [local]
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 60
+  cli: &cli
+    image: wordpress:cli-php${PHP_VERSION}
+    profiles: ["cli"]
+    user: "33:33"
+    networks: [local]
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./site:/var/www/html
+    tmpfs:   # unpack updates in memory; thousands of small files are slow on Windows
+      - /var/www/html/wp-content/upgrade:mode=1777
+    depends_on:
+      db:
+        condition: service_healthy
+  # Same as cli, but with internet. Only --update uses it, to download the updates.
+  cli-online:
+    <<: *cli
+    networks: [local, outside]
+  # Browser for the smoke test (smoke-test.py). It shares gate's network, so inside it
+  # http://localhost:<LOCAL_PORT> is the site, the same address as in your own browser.
+  # Built once per computer (about 330 MB to download): Python, Playwright and Chromium only.
+  # Only built if a site's .env has SMOKE_TEST=yes.
+  smoke:
+    image: wpclone-smoke:1.66.1-chromium
+    build:
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+         && pip3 install --no-cache-dir --root-user-action=ignore playwright==1.66.1 \
+         && playwright install --with-deps --only-shell chromium \
+         && rm -rf /var/lib/apt/lists/*
+    profiles: ["smoke"]
+    network_mode: "service:gate"
+    shm_size: 1gb                      # Chromium crashes with Docker's small default
+    volumes:
+      - ./smoke-test.py:/smoke-test.py:ro
+      - ./checks:/checks               # screenshots
+networks:
+  local:
+    internal: true   # no internet
+  outside: {}
+volumes:
+  db:

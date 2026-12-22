@@ -1,0 +1,11 @@
+# Passwords and customer data must never reach Git
+sites/*.env
+!sites/example.env
+clones/
+.known_hosts
+
+# Local only: the practice site, notes and editor settings
+practice-live/
+clone.before-comments.sh
+chatgpt-learning-prompt.md
+.obsidian/
