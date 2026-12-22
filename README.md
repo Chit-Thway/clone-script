@@ -12,7 +12,7 @@ One command makes a working local copy of a live site. Run updates on the copy, 
 2. Choose **Open folder as vault** and pick this folder.
 3. Open `clone-flow.canvas`.
 
-Each numbered box on the map matches a `STEP N` banner in `clone.sh`. To find the code for a box, search `clone.sh` for the box's title.
+Each numbered box on the map matches a `STEP N` banner in `clone.sh`.
 
 ## You need
 
